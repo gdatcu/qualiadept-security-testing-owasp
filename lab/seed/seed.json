@@ -1,0 +1,660 @@
+{
+  "version": "1.0.0",
+  "tenants": [
+    {
+      "id": "t-alpha",
+      "name": "Org Alpha SRL"
+    },
+    {
+      "id": "t-beta",
+      "name": "Org Beta SA"
+    }
+  ],
+  "users": [
+    {
+      "id": 1001,
+      "alias": "tenantA_user",
+      "email": "alice@alpha.finpulse.test",
+      "password": "Alpha#2026",
+      "role": "analyst",
+      "tenantId": "t-alpha",
+      "displayName": "Alice Popescu",
+      "phone": "+40 700 000 101",
+      "cnp": "2900101000017",
+      "apiKey": "fpk_alpha_1001_5c2e9a71d4",
+      "isVerified": true,
+      "creditLimit": 5000
+    },
+    {
+      "id": 1002,
+      "alias": "admin_user",
+      "email": "admin@alpha.finpulse.test",
+      "password": "Admin#2026",
+      "role": "admin",
+      "tenantId": "t-alpha",
+      "displayName": "Andrei Ionescu (Admin)",
+      "phone": "+40 700 000 102",
+      "cnp": "1850615000028",
+      "apiKey": "fpk_alpha_1002_9b41f0c3e8",
+      "isVerified": true,
+      "creditLimit": 20000
+    },
+    {
+      "id": 1003,
+      "alias": "viewer_user",
+      "email": "vera@alpha.finpulse.test",
+      "password": "Viewer#2026",
+      "role": "viewer",
+      "tenantId": "t-alpha",
+      "displayName": "Vera Stan",
+      "phone": "+40 700 000 103",
+      "cnp": "2950322000039",
+      "apiKey": "fpk_alpha_1003_e07d6b2a15",
+      "isVerified": true,
+      "creditLimit": 0
+    },
+    {
+      "id": 2001,
+      "alias": "tenantB_user",
+      "email": "bob@beta.finpulse.test",
+      "password": "Beta#2026",
+      "role": "analyst",
+      "tenantId": "t-beta",
+      "displayName": "Bob Marinescu",
+      "phone": "+40 700 000 201",
+      "cnp": "1880909000041",
+      "apiKey": "fpk_beta_2001_3a8c5e9f02",
+      "isVerified": true,
+      "creditLimit": 5000
+    }
+  ],
+  "reports": [
+    {
+      "id": 1043401,
+      "tenantId": "t-alpha",
+      "ownerId": 1001,
+      "title": "Cash-flow Q3 2026 – Org Alpha",
+      "classification": "internal",
+      "period": "2026-Q3",
+      "totalAmount": 184250.75,
+      "currency": "EUR",
+      "createdAt": "2026-10-05T09:12:00Z"
+    },
+    {
+      "id": 1043402,
+      "tenantId": "t-beta",
+      "ownerId": 2001,
+      "title": "Cash-flow Q3 2026 – Org Beta",
+      "classification": "confidential",
+      "period": "2026-Q3",
+      "totalAmount": 96410.2,
+      "currency": "EUR",
+      "createdAt": "2026-10-06T08:40:00Z"
+    },
+    {
+      "id": 1043403,
+      "tenantId": "t-alpha",
+      "ownerId": 1001,
+      "title": "Furnizori restanți – noiembrie 2026",
+      "classification": "internal",
+      "period": "2026-11",
+      "totalAmount": 23780.0,
+      "currency": "EUR",
+      "createdAt": "2026-11-30T16:05:00Z"
+    },
+    {
+      "id": 1043404,
+      "tenantId": "t-beta",
+      "ownerId": 2001,
+      "title": "Payroll Org Beta – noiembrie 2026",
+      "classification": "confidential",
+      "period": "2026-11",
+      "totalAmount": 152300.0,
+      "currency": "EUR",
+      "createdAt": "2026-12-01T07:30:00Z"
+    },
+    {
+      "id": 1043405,
+      "tenantId": "t-alpha",
+      "ownerId": 1002,
+      "title": "Board pack Org Alpha – confidențial",
+      "classification": "confidential",
+      "period": "2026-Q4",
+      "totalAmount": 0,
+      "currency": "EUR",
+      "createdAt": "2026-12-02T10:00:00Z"
+    },
+    {
+      "id": 1043406,
+      "tenantId": "t-beta",
+      "ownerId": 2001,
+      "title": "Audit extern Org Beta 2026",
+      "classification": "internal",
+      "period": "2026",
+      "totalAmount": 41000.0,
+      "currency": "EUR",
+      "createdAt": "2026-12-03T11:20:00Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": 1,
+      "reportId": 1043401,
+      "authorId": 1001,
+      "body": "Am verificat soldurile pe <b>septembrie</b> – OK.",
+      "createdAt": "2026-10-05T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "reportId": 1043401,
+      "authorId": 1002,
+      "body": "Mulțumesc! Trimit raportul la board.",
+      "createdAt": "2026-10-05T11:30:00Z"
+    },
+    {
+      "id": 3,
+      "reportId": 1043402,
+      "authorId": 2001,
+      "body": "Draft – nu distribui în afara Org Beta.",
+      "createdAt": "2026-10-06T09:00:00Z"
+    }
+  ],
+  "invoices": [
+    {
+      "id": "3f9a6c2e-1b7d-4e8a-9c21-5d0e7f4a1b01",
+      "tenantId": "t-alpha",
+      "number": "INV-ALPHA-2026-0042",
+      "customer": "Contoso Retail SRL",
+      "amount": 12450.0,
+      "currency": "EUR",
+      "status": "paid",
+      "issuedAt": "2026-11-02"
+    },
+    {
+      "id": "8d2b4f61-7a3e-4c95-b0d8-2e6f1a9c4d02",
+      "tenantId": "t-alpha",
+      "number": "INV-ALPHA-2026-0043",
+      "customer": "Northwind Logistics SRL",
+      "amount": 3120.5,
+      "currency": "EUR",
+      "status": "open",
+      "issuedAt": "2026-11-20"
+    },
+    {
+      "id": "b7e1d9a4-6c3f-4f2b-8e5a-0a9c3d7e2f11",
+      "tenantId": "t-beta",
+      "number": "INV-BETA-2026-0107",
+      "customer": "Fabrikam Industries SA",
+      "amount": 8900.0,
+      "currency": "EUR",
+      "status": "open",
+      "issuedAt": "2026-11-25"
+    }
+  ],
+  "catalog": [
+    {
+      "sku": "FP-PLAN-BASIC",
+      "name": "FinPulse Basic (lunar)",
+      "unitPrice": 49.0
+    },
+    {
+      "sku": "FP-PLAN-PRO",
+      "name": "FinPulse Pro (lunar)",
+      "unitPrice": 199.0
+    },
+    {
+      "sku": "FP-ADDON-SSO",
+      "name": "Add-on SSO",
+      "unitPrice": 99.0
+    },
+    {
+      "sku": "FP-ADDON-AUDIT",
+      "name": "Add-on Audit Log",
+      "unitPrice": 149.0
+    }
+  ],
+  "orders": [
+    {
+      "id": 5001,
+      "tenantId": "t-alpha",
+      "userId": 1001,
+      "status": "paid",
+      "items": [
+        {
+          "sku": "FP-PLAN-BASIC",
+          "quantity": 1,
+          "unitPrice": 49.0
+        }
+      ],
+      "total": 49.0,
+      "createdAt": "2026-11-01T09:00:00Z"
+    },
+    {
+      "id": 5002,
+      "tenantId": "t-beta",
+      "userId": 2001,
+      "status": "submitted",
+      "items": [
+        {
+          "sku": "FP-PLAN-PRO",
+          "quantity": 1,
+          "unitPrice": 199.0
+        }
+      ],
+      "total": 199.0,
+      "createdAt": "2026-11-15T14:00:00Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": 9001,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-01T08:00:00Z",
+      "description": "Încasare Stripe Payments Europe",
+      "counterparty": "Stripe Payments Europe",
+      "amount": 10.0,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9002,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-02T09:13:00Z",
+      "description": "Plată Amazon Web Services EMEA",
+      "counterparty": "Amazon Web Services EMEA",
+      "amount": -2929.37,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9003,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-03T10:26:00Z",
+      "description": "Încasare Orange Romania",
+      "counterparty": "Orange Romania",
+      "amount": 848.74,
+      "currency": "EUR",
+      "status": "pending"
+    },
+    {
+      "id": 9004,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-04T11:39:00Z",
+      "description": "Încasare Enel Energie",
+      "counterparty": "Enel Energie",
+      "amount": 3767.11,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9005,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-05T12:52:00Z",
+      "description": "Încasare Raiffeisen Leasing",
+      "counterparty": "Raiffeisen Leasing",
+      "amount": 1686.48,
+      "currency": "EUR",
+      "status": "failed"
+    },
+    {
+      "id": 9006,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-06T13:05:00Z",
+      "description": "Plată Google Ireland",
+      "counterparty": "Google Ireland",
+      "amount": -4605.85,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9007,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-07T14:18:00Z",
+      "description": "Încasare Microsoft Ireland",
+      "counterparty": "Microsoft Ireland",
+      "amount": 2524.22,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9008,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-08T15:31:00Z",
+      "description": "Încasare eMAG Marketplace",
+      "counterparty": "eMAG Marketplace",
+      "amount": 443.59,
+      "currency": "EUR",
+      "status": "pending"
+    },
+    {
+      "id": 9009,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-09T16:44:00Z",
+      "description": "Încasare Bolt Business",
+      "counterparty": "Bolt Business",
+      "amount": 3362.96,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9010,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-10T08:57:00Z",
+      "description": "Plată DHL Express",
+      "counterparty": "DHL Express",
+      "amount": -1281.33,
+      "currency": "EUR",
+      "status": "failed"
+    },
+    {
+      "id": 9011,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-11T09:10:00Z",
+      "description": "Încasare Stripe Payments Europe",
+      "counterparty": "Stripe Payments Europe",
+      "amount": 4200.7,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9012,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-12T10:23:00Z",
+      "description": "Încasare Amazon Web Services EMEA",
+      "counterparty": "Amazon Web Services EMEA",
+      "amount": 2119.07,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9013,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-13T11:36:00Z",
+      "description": "Încasare Orange Romania",
+      "counterparty": "Orange Romania",
+      "amount": 38.44,
+      "currency": "EUR",
+      "status": "pending"
+    },
+    {
+      "id": 9014,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-14T12:49:00Z",
+      "description": "Plată Enel Energie",
+      "counterparty": "Enel Energie",
+      "amount": -2957.81,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9015,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-15T13:02:00Z",
+      "description": "Încasare Raiffeisen Leasing",
+      "counterparty": "Raiffeisen Leasing",
+      "amount": 876.18,
+      "currency": "EUR",
+      "status": "failed"
+    },
+    {
+      "id": 9016,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-16T14:15:00Z",
+      "description": "Încasare Google Ireland",
+      "counterparty": "Google Ireland",
+      "amount": 3795.55,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9017,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-17T15:28:00Z",
+      "description": "Încasare Microsoft Ireland",
+      "counterparty": "Microsoft Ireland",
+      "amount": 1714.92,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9018,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-18T16:41:00Z",
+      "description": "Plată eMAG Marketplace",
+      "counterparty": "eMAG Marketplace",
+      "amount": -4633.29,
+      "currency": "EUR",
+      "status": "pending"
+    },
+    {
+      "id": 9019,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-19T08:54:00Z",
+      "description": "Încasare Bolt Business",
+      "counterparty": "Bolt Business",
+      "amount": 2552.66,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9020,
+      "tenantId": "t-alpha",
+      "createdAt": "2026-11-20T09:07:00Z",
+      "description": "Încasare DHL Express",
+      "counterparty": "DHL Express",
+      "amount": 471.03,
+      "currency": "EUR",
+      "status": "failed"
+    },
+    {
+      "id": 9021,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-01T10:20:00Z",
+      "description": "Încasare Fabrikam Industries SA",
+      "counterparty": "Fabrikam Industries SA",
+      "amount": 3390.4,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9022,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-03T11:33:00Z",
+      "description": "Plată Vodafone Romania",
+      "counterparty": "Vodafone Romania",
+      "amount": -1309.77,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9023,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-05T12:46:00Z",
+      "description": "Încasare BT Leasing",
+      "counterparty": "BT Leasing",
+      "amount": 4228.14,
+      "currency": "EUR",
+      "status": "pending"
+    },
+    {
+      "id": 9024,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-07T13:59:00Z",
+      "description": "Încasare Hetzner Online",
+      "counterparty": "Hetzner Online",
+      "amount": 2147.51,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9025,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-09T14:12:00Z",
+      "description": "Încasare Atlassian Pty",
+      "counterparty": "Atlassian Pty",
+      "amount": 66.88,
+      "currency": "EUR",
+      "status": "failed"
+    },
+    {
+      "id": 9026,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-11T15:25:00Z",
+      "description": "Plată Fabrikam Industries SA",
+      "counterparty": "Fabrikam Industries SA",
+      "amount": -2985.25,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9027,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-13T16:38:00Z",
+      "description": "Încasare Vodafone Romania",
+      "counterparty": "Vodafone Romania",
+      "amount": 904.62,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9028,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-15T08:51:00Z",
+      "description": "Încasare BT Leasing",
+      "counterparty": "BT Leasing",
+      "amount": 3823.99,
+      "currency": "EUR",
+      "status": "pending"
+    },
+    {
+      "id": 9029,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-17T09:04:00Z",
+      "description": "Încasare Hetzner Online",
+      "counterparty": "Hetzner Online",
+      "amount": 1742.36,
+      "currency": "EUR",
+      "status": "completed"
+    },
+    {
+      "id": 9030,
+      "tenantId": "t-beta",
+      "createdAt": "2026-11-19T10:17:00Z",
+      "description": "Plată Atlassian Pty",
+      "counterparty": "Atlassian Pty",
+      "amount": -4661.73,
+      "currency": "EUR",
+      "status": "failed"
+    }
+  ],
+  "customers": [
+    {
+      "id": "cus-a-01",
+      "tenantId": "t-alpha",
+      "name": "Contoso Retail SRL",
+      "email": "billing@contoso.example",
+      "iban": "RO00FAKE0000000000000101",
+      "tier": "gold",
+      "notes": "Plătește la 30 de zile"
+    },
+    {
+      "id": "cus-a-02",
+      "tenantId": "t-alpha",
+      "name": "Northwind Logistics SRL",
+      "email": "ap@northwind.example",
+      "iban": "RO00FAKE0000000000000102",
+      "tier": "silver",
+      "notes": "Contact: Ana"
+    },
+    {
+      "id": "cus-a-03",
+      "tenantId": "t-alpha",
+      "name": "Adventure Works SRL",
+      "email": "finance@adventure-works.example",
+      "iban": "RO00FAKE0000000000000103",
+      "tier": "bronze",
+      "notes": "Restanță 2 facturi"
+    },
+    {
+      "id": "cus-a-04",
+      "tenantId": "t-alpha",
+      "name": "Tailspin Toys SRL",
+      "email": "accounts@tailspin.example",
+      "iban": "RO00FAKE0000000000000104",
+      "tier": "silver",
+      "notes": ""
+    },
+    {
+      "id": "cus-a-05",
+      "tenantId": "t-alpha",
+      "name": "Wide World Importers SRL",
+      "email": "plati@wideworld.example",
+      "iban": "RO00FAKE0000000000000105",
+      "tier": "gold",
+      "notes": "VIP – nu suna după ora 17"
+    },
+    {
+      "id": "cus-b-01",
+      "tenantId": "t-beta",
+      "name": "Fabrikam Industries SA",
+      "email": "billing@fabrikam.example",
+      "iban": "RO00FAKE0000000000000201",
+      "tier": "gold",
+      "notes": "Contract cadru 2026"
+    },
+    {
+      "id": "cus-b-02",
+      "tenantId": "t-beta",
+      "name": "Litware Software SA",
+      "email": "ap@litware.example",
+      "iban": "RO00FAKE0000000000000202",
+      "tier": "bronze",
+      "notes": ""
+    },
+    {
+      "id": "cus-b-03",
+      "tenantId": "t-beta",
+      "name": "Proseware Consulting SA",
+      "email": "finance@proseware.example",
+      "iban": "RO00FAKE0000000000000203",
+      "tier": "silver",
+      "notes": "Discount 5%"
+    }
+  ],
+  "coupons": [
+    {
+      "code": "WELCOME50",
+      "credit": 50.0,
+      "expiresAt": "2027-12-31",
+      "singleUsePerUser": true
+    },
+    {
+      "code": "BLACKFRIDAY25",
+      "credit": 25.0,
+      "expiresAt": "2025-11-30",
+      "singleUsePerUser": true
+    }
+  ],
+  "wallets": [
+    {
+      "userId": 1001,
+      "balance": 100.0,
+      "currency": "EUR"
+    },
+    {
+      "userId": 1002,
+      "balance": 100.0,
+      "currency": "EUR"
+    },
+    {
+      "userId": 1003,
+      "balance": 100.0,
+      "currency": "EUR"
+    },
+    {
+      "userId": 2001,
+      "balance": 100.0,
+      "currency": "EUR"
+    }
+  ]
+}

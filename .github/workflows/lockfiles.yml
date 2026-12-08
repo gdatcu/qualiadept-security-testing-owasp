@@ -1,0 +1,55 @@
+# One-off / on-demand: (re)generates the package-lock.json files with npm itself
+# (the course repo is authored without a local Node toolchain) and commits them to main.
+# Afterwards it dispatches the other workflows (GITHUB_TOKEN may trigger workflow_dispatch).
+name: lockfiles
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lockfiles.yml', '.github/lockfiles.request']
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  lockfiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: npm install --package-lock-only
+        run: |
+          for d in lab lab/profiles/secure security-tests; do
+            echo "::group::$d"
+            (cd "$d" && rm -f package-lock.json && npm install --package-lock-only --ignore-scripts --no-audit --no-fund)
+            echo "::endgroup::"
+          done
+          npm --version; node --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lockfiles
+          path: |
+            lab/package-lock.json
+            lab/profiles/secure/package-lock.json
+            security-tests/package-lock.json
+      - name: Commit the lockfiles
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lab/package-lock.json lab/profiles/secure/package-lock.json security-tests/package-lock.json
+          if git diff --cached --quiet; then echo "lockfiles unchanged"; else
+            git commit -m "chore: generate package-lock.json files (lockfiles workflow)"
+            git push
+          fi
+      - name: Dispatch the other workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in security-gates.yml vulnerable-demo.yml transcripts.yml; do
+            gh workflow run "$wf" --ref main --repo "$GITHUB_REPOSITORY" && echo "dispatched $wf" || echo "could not dispatch $wf (not present yet?)"
+          done

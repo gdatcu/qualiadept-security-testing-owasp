@@ -1,0 +1,29 @@
+# docker compose up  →  vulnerable on http://localhost:3000, secure on http://localhost:3001
+# Ports are bound to 127.0.0.1 only: the vulnerable app must never be reachable from the network.
+services:
+  finpulse-vuln:
+    build:
+      context: .
+      args:
+        PROFILE: vulnerable
+    image: finpulse-lab:vulnerable
+    environment:
+      FINPULSE_MODE: vulnerable
+      PORT: "3000"
+      HOST: "0.0.0.0" # inside the container only; published on 127.0.0.1 below
+      FINPULSE_ALLOW_REMOTE_LAB: "1"
+    ports:
+      - "127.0.0.1:3000:3000"
+  finpulse-secure:
+    build:
+      context: .
+      args:
+        PROFILE: secure
+    image: finpulse-lab:secure
+    environment:
+      FINPULSE_MODE: secure
+      PORT: "3000"
+      HOST: "0.0.0.0" # inside the container only; published on 127.0.0.1 below
+      FINPULSE_ALLOW_REMOTE_LAB: "1"
+    ports:
+      - "127.0.0.1:3001:3000"

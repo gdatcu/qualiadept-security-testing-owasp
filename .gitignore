@@ -1,0 +1,11 @@
+node_modules/
+lab/data/uploads/*
+!lab/data/uploads/.gitkeep
+lab/data/*
+!lab/data/uploads/
+lab/logs/*.log
+security-tests/test-results/
+security-tests/playwright-report/
+security-tests/results/
+transcripts/
+.DS_Store

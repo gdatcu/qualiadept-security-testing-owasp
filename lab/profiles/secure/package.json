@@ -1,0 +1,21 @@
+{
+  "name": "finpulse-lab-secure-profile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Secure dependency profile of the FinPulse lab: same dependencies as ../../package.json with the vulnerable lodash/minimist pins fixed. Used by `npm run audit:secure`, the security-gates workflow and the finpulse-secure Docker image.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lodash": "^4.18.1",
+    "minimist": "^1.2.8",
+    "multer": "^2.0.2",
+    "sql.js": "^1.13.0",
+    "zod": "^4.1.0"
+  }
+}

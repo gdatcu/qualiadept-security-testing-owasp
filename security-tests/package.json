@@ -1,0 +1,19 @@
+{
+  "name": "finpulse-security-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright + TypeScript security regression suite for the FinPulse lab (QualiAdept Security Testing, S1\u2013S8).",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "test:secure": "playwright test --project=secure",
+    "test:vulnerable": "playwright test --project=vulnerable",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^22.19.0",
+    "typescript": "^5.9.3"
+  }
+}

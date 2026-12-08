@@ -1,0 +1,32 @@
+{
+  "name": "finpulse-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinPulse \u2013 deliberately vulnerable multi-tenant SaaS for the QualiAdept course 'Security Testing Aplicat pentru Ingineri QA (OWASP Top 10)'. Run ONLY locally.",
+  "main": "src/server.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "start:vuln": "node src/server.js --mode vulnerable --port 3000",
+    "start:secure": "node src/server.js --mode secure --port 3001",
+    "reset": "node scripts/reset.js",
+    "selfcheck": "node scripts/selfcheck.js",
+    "audit:vuln": "npm audit --audit-level=high",
+    "audit:secure": "npm audit --prefix profiles/secure --package-lock-only --audit-level=high",
+    "test:unit": "node --test test/units.test.js"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.0",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lodash": "4.17.15",
+    "minimist": "1.2.5",
+    "multer": "^2.0.2",
+    "sql.js": "^1.13.0",
+    "zod": "^4.1.0"
+  }
+}

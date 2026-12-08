@@ -1,0 +1,5 @@
+node_modules
+profiles/secure/node_modules
+data/uploads/*
+!data/uploads/.gitkeep
+logs/*.log

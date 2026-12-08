@@ -1,0 +1,28 @@
+# Dependabot version updates (security updates are configured in the repository settings).
+# The vulnerable profile (lab/package.json) pins lodash 4.17.15 and minimist 1.2.5 ON PURPOSE – they are ignored there.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /lab
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: lodash
+      - dependency-name: minimist
+    labels: [dependencies, lab-vulnerable-profile]
+  - package-ecosystem: npm
+    directory: /lab/profiles/secure
+    schedule:
+      interval: weekly
+    labels: [dependencies, lab-secure-profile]
+  - package-ecosystem: npm
+    directory: /security-tests
+    schedule:
+      interval: weekly
+    groups:
+      playwright:
+        patterns: ['@playwright/*', 'typescript', '@types/node']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

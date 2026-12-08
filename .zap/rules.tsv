@@ -1,0 +1,8 @@
+10049	IGNORE	(Storable and Cacheable Content / Non-Storable Content – informational)
+10027	IGNORE	(Information Disclosure - Suspicious Comments – inline lab scripts)
+10109	IGNORE	(Modern Web Application – informational)
+10104	IGNORE	(User Agent Fuzzer – informational)
+10111	IGNORE	(Authentication Request Identified – informational)
+10112	IGNORE	(Session Management Response Identified – informational)
+10015	IGNORE	(Re-examine Cache-control Directives – informational)
+90004	IGNORE	(Insufficient Site Isolation Against Spectre – COEP/CORP not required for the lab)
