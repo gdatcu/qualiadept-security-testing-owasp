@@ -1,0 +1,6 @@
+# QualiAdept · Sesiunea 8 · requirements de DEMONSTRAȚIE cu versiuni vechi, intenționat vulnerabile
+# ⚖️ Nu instala aceste versiuni într-un proiect real; fișierul există doar ca să-l auditezi cu pip-audit.
+requests==2.19.1
+urllib3==1.24.1
+PyYAML==5.3
+Jinja2==2.10

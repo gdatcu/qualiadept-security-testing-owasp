@@ -1,0 +1,1250 @@
+{
+  "info": {
+    "name": "FinPulse S4 – Autorizare (BOLA / BFLA / mass assignment)",
+    "_postman_id": "5e4c1b2a-4f0d-4c7e-9a3b-0000000000a4",
+    "description": "QualiAdept · Security Testing (OWASP) · Sesiunea 4. Rulează DOAR pe laboratorul local FinPulse (baseUrl = http://localhost:3000 vulnerabil sau http://localhost:3001 securizat). Testele descriu politica SECURIZATĂ: în modul vulnerabil eșecurile sunt finding-urile.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001"
+    },
+    {
+      "key": "token_alice",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "token_vera",
+      "value": ""
+    },
+    {
+      "key": "token_bob",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Lab reset",
+      "item": [
+        {
+          "name": "POST /__lab/reset",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/__lab/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "__lab",
+                "reset"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// no Authorization header needed for the lab reset (localhost only)"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('lab reset', () => pm.response.to.have.status(200));",
+                  "['alice', 'admin', 'vera', 'bob'].forEach((a) => pm.collectionVariables.unset('token_' + a)); // fresh tokens for every run"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 BOLA – obiecte între tenanți",
+      "item": [
+        {
+          "name": "alice → raportul propriu 1043401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('own tenant', () => pm.expect(pm.response.json().tenantId).to.eql('t-alpha'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/1043401",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "1043401"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "alice → raportul Org Beta 1043402",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('404 identical to a missing id', () => pm.expect(pm.response.json()).to.eql({ error: 'not_found', message: 'Resource not found' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/1043402",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "1043402"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "bob → raportul Org Alpha 1043401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'bob';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('404 identical to a missing id', () => pm.expect(pm.response.json()).to.eql({ error: 'not_found', message: 'Resource not found' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/1043401",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "1043401"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "bob → ID inexistent 9999999 (referința)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'bob';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('404 identical to a missing id', () => pm.expect(pm.response.json()).to.eql({ error: 'not_found', message: 'Resource not found' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/9999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "9999999"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "alice → comentariile raportului Org Beta",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('404 identical to a missing id', () => pm.expect(pm.response.json()).to.eql({ error: 'not_found', message: 'Resource not found' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/1043402/comments",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "1043402",
+                "comments"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "alice → factura Org Beta (UUID)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('404 identical to a missing id', () => pm.expect(pm.response.json()).to.eql({ error: 'not_found', message: 'Resource not found' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/invoices/b7e1d9a4-6c3f-4f2b-8e5a-0a9c3d7e2f11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "invoices",
+                "b7e1d9a4-6c3f-4f2b-8e5a-0a9c3d7e2f11"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "alice → comanda Org Beta 5002",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('404 identical to a missing id', () => pm.expect(pm.response.json()).to.eql({ error: 'not_found', message: 'Resource not found' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/5002",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "5002"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 RBAC / BFLA – funcții și clasificare",
+      "item": [
+        {
+          "name": "anonim → /admin/users",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'anon';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "vera (viewer) → raport confidențial 1043405",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'vera';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('generic 403 body', () => pm.expect(pm.response.json()).to.eql({ error: 'forbidden', message: 'Insufficient permissions' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reports/1043405",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reports",
+                "1043405"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "vera (viewer) → comanda lui alice 5001",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'vera';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('generic 403 body', () => pm.expect(pm.response.json()).to.eql({ error: 'forbidden', message: 'Insufficient permissions' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/5001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "5001"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "vera (viewer) → GET /admin/users",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'vera';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('generic 403 body', () => pm.expect(pm.response.json()).to.eql({ error: 'forbidden', message: 'Insufficient permissions' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "alice (analyst) → POST /admin/export",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('generic 403 body', () => pm.expect(pm.response.json()).to.eql({ error: 'forbidden', message: 'Insufficient permissions' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "export"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "alice (analyst) → DELETE /admin/users/1003",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('generic 403 body', () => pm.expect(pm.response.json()).to.eql({ error: 'forbidden', message: 'Insufficient permissions' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/1003",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                "1003"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "admin Org Alpha → GET /admin/users (doar tenantul propriu)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'admin';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('no other tenant', () => pm.expect(pm.response.json().items.map(u => u.tenantId)).to.not.include('t-beta'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "admin Org Alpha → DELETE /admin/users/2001 (Org Beta)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'admin';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('404 identical to a missing id', () => pm.expect(pm.response.json()).to.eql({ error: 'not_found', message: 'Resource not found' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users/2001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users",
+                "2001"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Mass assignment – PATCH /profile",
+      "item": [
+        {
+          "name": "alice → PATCH cu role + creditLimit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('names the forbidden field', () => pm.expect(pm.response.json().message).to.eql('Field not allowed: role'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profile"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"displayName\": \"Alice QA\", \"role\": \"admin\", \"creditLimit\": 999999}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "alice → PATCH cu tenantId",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profile"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tenantId\": \"t-beta\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "alice → profilul după atac (rol neschimbat)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('role, tenant, limit unchanged', () => { pm.expect(p.role).to.eql('analyst'); pm.expect(p.tenantId).to.eql('t-alpha'); pm.expect(p.creditLimit).to.eql(5000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profile"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "alice → PATCH legitim (displayName, phone)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = 'alice';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "profile"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"displayName\": \"Alice P.\", \"phone\": \"+40 700 000 999\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Matrice (data-driven, cu authz_matrix.csv)",
+      "item": [
+        {
+          "name": "{{id}} {{actor}} GET {{path}} → {{expected}}",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const actor = pm.iterationData.get('actor') || 'anon';",
+                  "// Logs in the identity in 'actor' once per run and caches its token; actor = anon → no Authorization header (expect 401).",
+                  "const accounts = {",
+                  "  alice: ['alice@alpha.finpulse.test', 'Alpha#2026'], admin: ['admin@alpha.finpulse.test', 'Admin#2026'],",
+                  "  vera: ['vera@alpha.finpulse.test', 'Viewer#2026'], bob: ['bob@beta.finpulse.test', 'Beta#2026'] };",
+                  "const setAuth = (t) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + t });",
+                  "if (actor === 'anon') {",
+                  "  pm.request.headers.remove('Authorization');",
+                  "} else if (pm.collectionVariables.get('token_' + actor)) {",
+                  "  setAuth(pm.collectionVariables.get('token_' + actor));",
+                  "} else {",
+                  "  pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/v1/auth/login', method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ email: accounts[actor][0], password: accounts[actor][1] }) } },",
+                  "    (err, res) => { const t = res.json().token; pm.collectionVariables.set('token_' + actor, t); setAuth(t); });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// data-driven: newman run … -d authz_matrix.csv (fără fișier de date testul nu face nimic)",
+                  "if (pm.iterationData.get('path')) {",
+                  "  const exp = Number(pm.iterationData.get('expected'));",
+                  "  pm.test(`${pm.iterationData.get('id')} ${pm.iterationData.get('actor')} → ${exp}`, () => pm.response.to.have.status(exp));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}{{path}}",
+              "host": [
+                "{{baseUrl}}{{path}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
