@@ -1,0 +1,78 @@
+# Transcripts – runs every examples/s<N>/*.sh against BOTH modes and stores the real output.
+# Session authors: push scripts to examples/s<N>/ → this workflow runs → download the artifact "transcripts"
+# → use transcripts/s<N>/<script>.vulnerable.txt and transcripts/s<N>/<script>.secure.txt
+name: transcripts
+
+on:
+  push:
+    branches: [main]
+    paths: ['examples/**', 'lab/src/**', 'lab/seed/**', '.github/workflows/transcripts.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  transcripts:
+    name: Run examples against vulnerable (:3000) and secure (:3001)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install the lab
+        working-directory: lab
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Start FinPulse in both modes
+        working-directory: lab
+        run: |
+          nohup node src/server.js --mode vulnerable --port 3000 > "$RUNNER_TEMP/finpulse-vulnerable.log" 2>&1 &
+          nohup node src/server.js --mode secure --port 3001 > "$RUNNER_TEMP/finpulse-secure.log" 2>&1 &
+          for port in 3000 3001; do
+            for i in $(seq 1 60); do curl -sf "http://localhost:$port/__lab/info" && break; sleep 1; done
+          done
+          curl -sf http://localhost:3000/__lab/info && curl -sf http://localhost:3001/__lab/info
+      - name: Run every examples/s*/*.sh in both modes
+        run: |
+          set +e
+          mkdir -p transcripts
+          shopt -s nullglob
+          for script in examples/s*/*.sh; do
+            session=$(basename "$(dirname "$script")")
+            name=$(basename "$script" .sh)
+            mkdir -p "transcripts/$session"
+            for mode in vulnerable secure; do
+              if [ "$mode" = "secure" ]; then port=3001; else port=3000; fi
+              out="transcripts/$session/$name.$mode.txt"
+              {
+                echo "# script : $script"
+                echo "# mode   : $mode   (BASE=http://localhost:$port)"
+                echo "# commit : $GITHUB_SHA"
+                echo "# run    : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+                echo "# date   : $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              } > "$out"
+              BASE="http://localhost:$port" timeout 180 bash "$script" >> "$out" 2>&1
+              rc=$?
+              echo "" >> "$out"
+              echo "# exit code: $rc" >> "$out"
+              echo "$out ($(wc -l < "$out") lines)"
+            done
+          done
+          cp "$RUNNER_TEMP"/finpulse-*.log transcripts/ 2>/dev/null
+          {
+            echo "## Transcripts"
+            echo ""
+            echo "| file | lines |"
+            echo "|---|---|"
+            find transcripts -name '*.txt' | sort | while read -r f; do echo "| $f | $(wc -l < "$f") |"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: transcripts
+          path: transcripts/
+          retention-days: 30
