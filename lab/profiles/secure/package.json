@@ -2,10 +2,19 @@
   "name": "finpulse-lab-secure-profile",
   "version": "1.0.0",
   "private": true,
-  "description": "Secure dependency profile of the FinPulse lab: same dependencies as ../../package.json with the vulnerable lodash/minimist pins fixed. Used by `npm run audit:secure`, the security-gates workflow and the finpulse-secure Docker image.",
+  "description": "Secure dependency profile of the FinPulse lab: same dependencies as ../../package.json with the vulnerable lodash/minimist pins fixed. CI and the finpulse-secure Docker image copy this package.json + package-lock.json over lab/ (the scripts below therefore mirror lab/package.json and are run from lab/). Used by `npm run audit:secure`, the security-gates workflow and the finpulse-secure Docker image.",
   "license": "MIT",
   "engines": {
     "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "start:vuln": "node src/server.js --mode vulnerable --port 3000",
+    "start:secure": "node src/server.js --mode secure --port 3001",
+    "reset": "node scripts/reset.js",
+    "selfcheck": "node scripts/selfcheck.js",
+    "audit": "npm audit --audit-level=high",
+    "test:unit": "node --test test/units.test.js"
   },
   "dependencies": {
     "@noble/hashes": "^1.8.0",

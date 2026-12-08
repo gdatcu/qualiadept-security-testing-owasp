@@ -47,7 +47,21 @@ jobs:
         run: npm run test:unit
       - name: npm audit – fail on high/critical
         working-directory: lab
-        run: npm audit --audit-level=high
+        run: |
+          set +e
+          npm audit --audit-level=high > npm-audit-secure.txt; rc=$?
+          npm audit --json > npm-audit-secure.json
+          cat npm-audit-secure.txt
+          { echo '## npm audit – secure profile'; echo '```'; cat npm-audit-secure.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $rc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: npm-audit-secure
+          path: |
+            lab/npm-audit-secure.txt
+            lab/npm-audit-secure.json
+          retention-days: 30
 
   trivy:
     name: Trivy fs (secure profile)
@@ -67,6 +81,18 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
           format: table
+          output: trivy-secure.txt
+      - name: Trivy report → log + summary
+        if: always()
+        run: |
+          cat trivy-secure.txt || true
+          { echo '## Trivy fs – lab/profiles/secure'; echo '```'; cat trivy-secure.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: trivy-secure
+          path: trivy-secure.txt
+          retention-days: 30
 
   playwright:
     name: Playwright security tests vs SECURE
