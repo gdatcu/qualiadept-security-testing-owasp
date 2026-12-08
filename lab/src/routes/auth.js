@@ -18,6 +18,16 @@ const RESET_TTL_MS = 15 * 60 * 1000;
 const publicUser = (u) => ({ id: u.id, email: u.email, role: u.role, tenantId: u.tenantId, displayName: u.displayName });
 const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 
+// FP-SEC-306 (fixed in lab v4, secure mode): a user has at most ONE valid reset token. Issuing a new one, a successful
+// reset and a password change delete every outstanding token of that user (the e-mails stay in the mailbox, the links die).
+function invalidateResetTokens(userId) {
+  let n = 0;
+  for (const [hash, entry] of state.resetTokens) {
+    if (entry.userId === userId) { state.resetTokens.delete(hash); n += 1; }
+  }
+  return n;
+}
+
 function setSessionCookie(res, token) {
   if (SECURE) {
     res.cookie('fp_session', token, { path: '/', httpOnly: true, secure: true, sameSite: 'lax', maxAge: auth.TTL_SECONDS * 1000 });
@@ -97,6 +107,7 @@ router.post('/change-password', auth.requireAuth, (req, res) => {
   }
   user.passwordHash = passwords.hash(newPassword);
   user.tokenVersion = (user.tokenVersion || 0) + 1; // every existing token of this user becomes invalid
+  invalidateResetTokens(user.id); // FP-SEC-306: reset links e-mailed before the change stop working
   res.clearCookie('fp_session', { path: '/', httpOnly: true, secure: true, sameSite: 'lax' });
   return res.json({ message: 'Password changed. All sessions were signed out.' });
 });
@@ -112,6 +123,7 @@ router.post('/forgot', (req, res) => {
     return res.json({ message: 'Reset link sent', debugToken });
   }
   if (user) {
+    invalidateResetTokens(user.id); // FP-SEC-306: only the newest link is valid
     const token = crypto.randomBytes(32).toString('hex');
     state.resetTokens.set(sha256(token), { userId: user.id, expiresAt: Date.now() + RESET_TTL_MS, used: false });
     state.mailbox.push({
@@ -146,6 +158,7 @@ router.post('/reset', (req, res) => {
   }
   const user = store.findUser(entry.userId);
   entry.used = true;
+  invalidateResetTokens(entry.userId); // FP-SEC-306: this token and any other outstanding one die together
   user.passwordHash = passwords.hash(newPassword);
   user.tokenVersion = (user.tokenVersion || 0) + 1;
   return res.json({ message: 'Password updated' });

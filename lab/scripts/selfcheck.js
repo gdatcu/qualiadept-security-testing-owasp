@@ -19,6 +19,6 @@ function walk(dir) {
   }
 }
 walk(SRC);
-for (const m of ['config', 'util', 'shell', 'sanitize', 'minimongo', 'ssrf']) require(path.join(SRC, m));
+for (const m of ['config', 'util', 'csrf', 'shell', 'sanitize', 'minimongo', 'ssrf']) require(path.join(SRC, m));
 console.log(bad ? 'selfcheck FAILED' : 'selfcheck OK – no child_process, modules load');
 process.exit(bad ? 1 : 0);

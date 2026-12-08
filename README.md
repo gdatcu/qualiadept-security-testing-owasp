@@ -41,10 +41,10 @@ Same routes in both modes; `FINPULSE_MODE=secure` switches on the fixes taught i
 |---|---|---|---|
 | S1 Threat modeling & attack surface | all | `/__lab/info`, auth on every route | `tests/s1` |
 | S2 HTTP forensics & configuration | A05 (A02:2025) | headers/CSP/HSTS, stack traces, CORS, `/.env`, `/metrics`, `/actuator/*`, GraphQL introspection, `/uploads/` listing, TRACE | `tests/s2` |
-| S3 Authentication, sessions, JWT | A07 (A07:2025) | login enumeration, 429 rate limit, cookie flags, logout/password-change revocation, reset tokens, JWT `alg:none` / weak secret / `exp` | `tests/s3` |
+| S3 Authentication, sessions, JWT | A07 (A07:2025) | login enumeration, 429 rate limit, cookie flags, logout/password-change revocation, reset tokens (secure: one valid link per user – FP-SEC-306 fixed in lab v4), JWT `alg:none` / weak secret / `exp` | `tests/s3` |
 | S4 Access control | A01 (A01:2025) · API1/API3/API5 | BOLA on reports/invoices/orders, mass assignment, BFLA on `/admin/*` | `tests/s4` |
 | S5 Server-side injection | A03 (A05:2025) | SQLi (WHERE/ORDER BY/LIMIT, sql.js), NoSQL operators, OS command injection (simulated shell) | `tests/s5` |
-| S6 Client side | A03 / A05 / A04 | stored/reflected/DOM/attribute XSS, upload (SVG, magic bytes, size, path), CSRF, clickjacking | `tests/s6` |
+| S6 Client side | A03 / A05 / A04 | stored/reflected/DOM/attribute XSS, upload (SVG, magic bytes, size, path), CSRF (secure: anti-CSRF token on every form + cookie-authenticated API calls, Bearer calls exempt – lab v4), clickjacking | `tests/s6` |
 | S7 Crypto/PII, business logic, SSRF | A02 (A04:2025), A04 (A06:2025), A10 (→A01:2025) | over-fetching, MD5 vs Argon2id, secrets in URL/logs, order state machine, TOCTOU races, SSRF to a fake metadata service | `tests/s7` |
 | S8 Automation & sign-off | A06 (A03:2025), A08, A09 | npm audit, Trivy, ZAP baseline, Dependabot, Playwright gate, docs | `tests/s8`, workflows |
 

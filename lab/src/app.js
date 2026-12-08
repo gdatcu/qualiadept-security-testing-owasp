@@ -53,7 +53,7 @@ function cors(req, res, next) {
     res.set('Access-Control-Allow-Credentials', 'true');
     if (preflight) {
       res.set('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE');
-      res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-API-Key, Idempotency-Key');
+      res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-API-Key, Idempotency-Key, X-CSRF-Token');
       res.set('Access-Control-Max-Age', '600');
       return res.status(204).end();
     }
@@ -110,6 +110,7 @@ function createApp() {
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
   app.use(require('./routes/ops'));
+  app.use('/api/v1', require('./csrf').protectApi); // anti-CSRF for cookie-authenticated API calls (secure mode, lab v4)
   app.use('/api/v1/auth', require('./routes/auth'));
   app.use('/api/v1/reports', require('./routes/reports'));
   app.use('/api/v1', require('./routes/api'));

@@ -1,15 +1,20 @@
 'use strict';
 // Tiny web UI (server-rendered HTML + small inline scripts with CSP nonces).
-const crypto = require('crypto');
 const express = require('express');
 const config = require('../config');
 const store = require('../store');
 const { optionalAuth } = require('../auth');
+const csrf = require('../csrf');
 const { escapeHtml, sendError } = require('../util');
 
 const { SECURE, MODE } = config;
 const router = express.Router();
 const { state } = store;
+
+// Anti-CSRF (lab v4, secure mode): every POST form carries <input type="hidden" name="csrf_token"> (double-submit
+// cookie fp_csrf, see src/csrf.js) and the page script echoes it in the X-CSRF-Token header. Vulnerable mode: no token,
+// HTML byte-identical to lab v3 (CSRF_HDR = '').
+const CSRF_HDR = SECURE ? ", 'X-CSRF-Token': document.querySelector('input[name=csrf_token]').value" : '';
 
 const HELP_ARTICLES = [
   'Cum export rapoartele cash-flow', 'Cum invit un coleg în organizație', 'Cum configurez SSO',
@@ -60,13 +65,14 @@ router.get('/', optionalAuth, (req, res) => {
 // All JS-driven forms declare method="post": without JavaScript (crawler, old browser) a form would default to GET
 // and put the credentials into the URL (found by the ZAP baseline, rule 10024 – fixed in lab v3, both modes).
 router.get('/login', optionalAuth, (req, res) => {
+  const hidden = csrf.hiddenField(csrf.issue(req, res));
   res.type('html').send(layout(res, req, 'Login', `<h1>Autentificare</h1>
-<form id="login-form" method="post" action="/api/v1/auth/login"><label>E-mail <input id="email" name="email" type="email" autocomplete="username" value="alice@alpha.finpulse.test"></label>
+<form id="login-form" method="post" action="/api/v1/auth/login">${hidden}<label>E-mail <input id="email" name="email" type="email" autocomplete="username" value="alice@alpha.finpulse.test"></label>
 <label>Parolă <input id="password" name="password" type="password" autocomplete="current-password"></label>
 <button id="login-btn" type="submit">Intră în cont</button></form><p id="login-msg" role="status"></p>`,
   `document.getElementById('login-form').addEventListener('submit', async function (e) {
   e.preventDefault();
-  const r = await fetch('/api/v1/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+  const r = await fetch('/api/v1/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json'${CSRF_HDR} }, credentials: 'same-origin',
     body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value }) });
   const data = await r.json();
   if (r.ok) { location.href = '/dashboard'; } else { document.getElementById('login-msg').textContent = data.message; }
@@ -94,10 +100,11 @@ router.get('/reports/:id', optionalAuth, (req, res) => {
   const render = SECURE
     ? 'div.innerHTML = c.body; /* body already sanitised server-side (allowlist) + CSP with nonce */'
     : 'div.innerHTML = c.body; /* VULNERABLE: raw HTML from the database */';
+  const hidden = csrf.hiddenField(csrf.issue(req, res));
   res.type('html').send(layout(res, req, `Raport ${id}`, `<h1>Raport <span id="rid">${id}</span></h1>
 <div class="card" id="report">Se încarcă…</div>
 <h2>Comentarii</h2><div id="comments"></div>
-<form id="comment-form" method="post" action="/api/v1/reports/${id}/comments"><label>Comentariu <textarea id="comment-body" name="body" rows="3"></textarea></label><button type="submit">Adaugă</button></form>`,
+<form id="comment-form" method="post" action="/api/v1/reports/${id}/comments">${hidden}<label>Comentariu <textarea id="comment-body" name="body" rows="3"></textarea></label><button type="submit">Adaugă</button></form>`,
   `var rid = document.getElementById('rid').textContent;
 fetch('/api/v1/reports/' + rid, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (rep) {
   document.getElementById('report').textContent = rep.title ? (rep.title + ' · ' + rep.tenantName + ' · ' + rep.classification) : (rep.message || 'Eroare');
@@ -113,7 +120,7 @@ function load() {
 load();
 document.getElementById('comment-form').addEventListener('submit', function (e) {
   e.preventDefault();
-  fetch('/api/v1/reports/' + rid + '/comments', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+  fetch('/api/v1/reports/' + rid + '/comments', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json'${CSRF_HDR} },
     body: JSON.stringify({ body: document.getElementById('comment-body').value }) }).then(load);
 });`));
 });
@@ -138,40 +145,34 @@ router.get('/profile', optionalAuth, (req, res) => {
   if (!requirePageAuth(req, res)) return;
   const u = store.findUser(req.user.id) || req.user;
   const value = SECURE ? escapeHtml(u.displayName) : u.displayName; // VULNERABLE: attribute context, unescaped
+  const hidden = csrf.hiddenField(csrf.issue(req, res));
   res.type('html').send(layout(res, req, 'Profil', `<h1>Profilul meu</h1>
-<form id="profile-form" method="post"><label>Nume afișat <input id="displayName" name="displayName" value="${value}"></label>
+<form id="profile-form" method="post">${hidden}<label>Nume afișat <input id="displayName" name="displayName" value="${value}"></label>
 <label>Telefon <input id="phone" name="phone" value="${escapeHtml(u.phone || '')}"></label>
 <button type="submit">Salvează</button></form><p id="profile-msg" role="status"></p>`,
   `document.getElementById('profile-form').addEventListener('submit', function (e) {
   e.preventDefault();
-  fetch('/api/v1/profile', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+  fetch('/api/v1/profile', { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json'${CSRF_HDR} },
     body: JSON.stringify({ displayName: document.getElementById('displayName').value, phone: document.getElementById('phone').value }) })
   .then(function (r) { return r.json(); }).then(function (d) { document.getElementById('profile-msg').textContent = d.message || 'Salvat'; });
 });`));
 });
 
 router.get('/upload', optionalAuth, (req, res) => {
+  const hidden = csrf.hiddenField(csrf.issue(req, res));
+  const uploadHeaders = SECURE ? `, headers: { ${CSRF_HDR.slice(2)} }` : '';
   res.type('html').send(layout(res, req, 'Avatar', `<h1>Încarcă avatar</h1>
-<form id="upload-form" method="post" enctype="multipart/form-data" action="/api/v1/upload/avatar"><input id="file" type="file" name="file"><button type="submit">Încarcă</button></form><pre id="upload-result"></pre>`,
+<form id="upload-form" method="post" enctype="multipart/form-data" action="/api/v1/upload/avatar">${hidden}<input id="file" type="file" name="file"><button type="submit">Încarcă</button></form><pre id="upload-result"></pre>`,
   `document.getElementById('upload-form').addEventListener('submit', function (e) {
   e.preventDefault(); var fd = new FormData(); fd.append('file', document.getElementById('file').files[0]);
-  fetch('/api/v1/upload/avatar', { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.text(); })
+  fetch('/api/v1/upload/avatar', { method: 'POST', body: fd, credentials: 'same-origin'${uploadHeaders} }).then(function (r) { return r.text(); })
   .then(function (t) { document.getElementById('upload-result').textContent = t; });
 });`));
 });
 
-function csrfCookieOptions() {
-  return { path: '/', httpOnly: true, secure: true, sameSite: 'strict' };
-}
-
 router.get('/transfers', optionalAuth, (req, res) => {
   if (!requirePageAuth(req, res)) return;
-  let hidden = '';
-  if (SECURE) {
-    const token = crypto.randomBytes(24).toString('hex');
-    res.cookie('fp_csrf', token, csrfCookieOptions());
-    hidden = `<input type="hidden" name="csrf_token" value="${token}">`;
-  }
+  const hidden = csrf.hiddenField(csrf.issue(req, res)); // same double-submit scheme as since lab v1 (now shared: src/csrf.js)
   const mine = state.transfers.filter((t) => t.userId === req.user.id);
   res.type('html').send(layout(res, req, 'Transferuri', `<h1>Transfer bancar</h1>
 <form method="POST" action="/transfers">${hidden}
@@ -181,13 +182,7 @@ router.get('/transfers', optionalAuth, (req, res) => {
 });
 
 router.post('/transfers', optionalAuth, (req, res) => {
-  if (SECURE) {
-    const sent = req.body && req.body.csrf_token;
-    const cookie = req.cookies && req.cookies.fp_csrf;
-    const valid = typeof sent === 'string' && typeof cookie === 'string' && sent.length === cookie.length
-      && crypto.timingSafeEqual(Buffer.from(sent), Buffer.from(cookie));
-    if (!valid) return sendError(res, 403, 'csrf', 'Invalid CSRF token');
-  }
+  if (SECURE && !csrf.valid(req)) return sendError(res, 403, 'csrf', 'Invalid CSRF token');
   if (!req.user) return sendError(res, 401, 'unauthorized', 'Authentication required');
   const amount = Number(req.body && req.body.amount);
   const toIban = String((req.body && req.body.toIban) || '');

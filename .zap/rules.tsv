@@ -8,4 +8,3 @@
 90004	IGNORE	(Insufficient Site Isolation Against Spectre – COEP/CORP not required for the lab)
 90005	IGNORE	(Sec-Fetch-* request headers missing – the rule inspects ZAP's own spider requests, not a FinPulse response)
 10031	IGNORE	(User Controllable HTML Element Attribute – /search?q is reflected HTML-encoded in secure mode; verified by tests/s6 reflected-XSS specs)
-10202	IGNORE	(Absence of Anti-CSRF Tokens on /login, /reports/:id comment form, /upload – JS-driven forms posting to the JSON API; secure mode protects them with the SameSite=Lax session cookie, the only classic cookie form (/transfers) carries csrf_token – verified by tests/s6 CSRF specs)

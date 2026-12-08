@@ -1,3 +1,4 @@
+import type { APIRequestContext } from '@playwright/test';
 import { test, expect, knownVulnerability, USERS, bearer, forgeJwt, setCookies } from '../../lib/fixtures';
 
 // S3 – extra checks from the handout (Session 3, chapters 2, 4, 5, 6 and the mission)
@@ -59,15 +60,51 @@ test.describe('S3 · session hardening (handout extras)', () => {
     expect(cleared).toContain('Expires=Thu, 01 Jan 1970');
   });
 
-  test('mission: an older reset link stops working once the password was reset', async ({ request, labMode }) => {
-    // FAILS in BOTH modes today (finding FP-SEC-306 from the handout) → documented as an expected failure everywhere
-    test.fail(true, 'FP-SEC-306: outstanding reset tokens are not invalidated after a successful reset');
-    test.skip(labMode === 'vulnerable', 'the vulnerable build has no mailbox tokens at all (see FP-SEC-302)');
-    for (let i = 0; i < 2; i += 1) await request.post('/api/v1/auth/forgot', { data: { email: USERS.alice.email } });
+  // FP-SEC-306 (found in S3, FIXED in lab v4): a user has at most one valid reset link. Tokens are taken from the lab
+  // mailbox (secure) or from the debugToken of the response (vulnerable: base64(email:minute) – reusable, never expires),
+  // so the vulnerable project fails on the real finding, not on a missing mailbox.
+  const resetTokens = async (request: APIRequestContext, count: number): Promise<string[]> => {
+    const debug: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const r = await request.post('/api/v1/auth/forgot', { data: { email: USERS.alice.email } });
+      const b = await r.json();
+      if (b.debugToken) debug.push(b.debugToken);
+    }
+    if (debug.length) return debug;
     const mail = await (await request.get(`/__lab/mailbox?to=${encodeURIComponent(USERS.alice.email)}`)).json();
-    const [older, newer] = mail.messages.map((m: { token: string }) => m.token);
+    return mail.messages.map((m: { token: string }) => m.token);
+  };
+
+  test('mission: an older reset link stops working once the password was reset', async ({ request, labMode }) => {
+    knownVulnerability(labMode, 'FP-SEC-306 outstanding reset tokens stay valid after a successful reset');
+    const [older, newer] = await resetTokens(request, 2);
     expect((await request.post('/api/v1/auth/reset', { data: { token: newer, newPassword: 'Alpha#2026-Reset-01' } })).status()).toBe(200);
     const again = await request.post('/api/v1/auth/reset', { data: { token: older, newPassword: 'Alpha#2026-Reset-02' } });
     expect(again.status()).toBe(400);
+    expect(await again.json()).toEqual({ error: 'invalid_token', message: 'Reset token is invalid or expired' });
+  });
+
+  test('FP-SEC-306 retest: issuing a new reset link invalidates the older one (no reset needed)', async ({ request, lab, labMode }) => {
+    knownVulnerability(labMode, 'FP-SEC-306 older reset tokens stay valid after a newer one is issued');
+    const [older, newer] = await resetTokens(request, 2);
+    const viaOlder = await request.post('/api/v1/auth/reset', { data: { token: older, newPassword: 'Alpha#2026-Reset-01' } });
+    expect(viaOlder.status()).toBe(400);
+    // the newest link still works – and the old password is gone
+    expect((await request.post('/api/v1/auth/reset', { data: { token: newer, newPassword: 'Alpha#2026-Reset-02' } })).status()).toBe(200);
+    expect((await lab.loginResponse(USERS.alice.email, USERS.alice.password)).status()).toBe(401);
+    expect((await lab.loginResponse(USERS.alice.email, 'Alpha#2026-Reset-02')).status()).toBe(200);
+  });
+
+  test('FP-SEC-306 retest: a password change invalidates every outstanding reset link', async ({ request, lab, labMode }) => {
+    knownVulnerability(labMode, 'FP-SEC-306 reset tokens survive a password change');
+    const [pending] = await resetTokens(request, 1);
+    const h = await lab.as(USERS.alice);
+    const changed = await request.post('/api/v1/auth/change-password', {
+      headers: h, data: { currentPassword: USERS.alice.password, newPassword: 'Alpha#2026-Changed-01' },
+    });
+    expect(changed.status()).toBe(200);
+    const r = await request.post('/api/v1/auth/reset', { data: { token: pending, newPassword: 'Alpha#2026-Reset-09' } });
+    expect(r.status()).toBe(400);
+    expect((await lab.loginResponse(USERS.alice.email, 'Alpha#2026-Changed-01')).status()).toBe(200);
   });
 });

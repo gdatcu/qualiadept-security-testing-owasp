@@ -13,6 +13,7 @@ const db = require('../db');
 const shell = require('../shell');
 const minimongo = require('../minimongo');
 const { requireAuth, requireRoleSecure } = require('../auth');
+const csrf = require('../csrf');
 const { badRequest, notFound, forbidden, sendError, hasRole, body } = require('../util');
 
 const { SECURE } = config;
@@ -213,7 +214,9 @@ router.post('/upload/avatar', requireAuth, (req, res, next) => {
   const mw = (SECURE ? uploadSecure : uploadVuln).single('file');
   mw(req, res, (err) => {
     try {
-      handleUpload(err, req, res, next);
+      // no-JS fallback of the avatar form (multipart without X-CSRF-Token): the csrf_token field is only known now
+      if (!err && req.csrfPending && !csrf.valid(req)) return csrf.reject(res);
+      return handleUpload(err, req, res, next);
     } catch (e) {
       next(e);
     }
