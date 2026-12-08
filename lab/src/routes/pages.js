@@ -57,9 +57,11 @@ router.get('/', optionalAuth, (req, res) => {
 <li><a href="/transfers">Transferuri</a></li><li><a href="/settings/delete-account">Ștergere cont</a></li></ul>`));
 });
 
+// All JS-driven forms declare method="post": without JavaScript (crawler, old browser) a form would default to GET
+// and put the credentials into the URL (found by the ZAP baseline, rule 10024 – fixed in lab v3, both modes).
 router.get('/login', optionalAuth, (req, res) => {
   res.type('html').send(layout(res, req, 'Login', `<h1>Autentificare</h1>
-<form id="login-form"><label>E-mail <input id="email" name="email" type="email" autocomplete="username" value="alice@alpha.finpulse.test"></label>
+<form id="login-form" method="post" action="/api/v1/auth/login"><label>E-mail <input id="email" name="email" type="email" autocomplete="username" value="alice@alpha.finpulse.test"></label>
 <label>Parolă <input id="password" name="password" type="password" autocomplete="current-password"></label>
 <button id="login-btn" type="submit">Intră în cont</button></form><p id="login-msg" role="status"></p>`,
   `document.getElementById('login-form').addEventListener('submit', async function (e) {
@@ -95,7 +97,7 @@ router.get('/reports/:id', optionalAuth, (req, res) => {
   res.type('html').send(layout(res, req, `Raport ${id}`, `<h1>Raport <span id="rid">${id}</span></h1>
 <div class="card" id="report">Se încarcă…</div>
 <h2>Comentarii</h2><div id="comments"></div>
-<form id="comment-form"><label>Comentariu <textarea id="comment-body" name="body" rows="3"></textarea></label><button type="submit">Adaugă</button></form>`,
+<form id="comment-form" method="post" action="/api/v1/reports/${id}/comments"><label>Comentariu <textarea id="comment-body" name="body" rows="3"></textarea></label><button type="submit">Adaugă</button></form>`,
   `var rid = document.getElementById('rid').textContent;
 fetch('/api/v1/reports/' + rid, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (rep) {
   document.getElementById('report').textContent = rep.title ? (rep.title + ' · ' + rep.tenantName + ' · ' + rep.classification) : (rep.message || 'Eroare');
@@ -137,7 +139,7 @@ router.get('/profile', optionalAuth, (req, res) => {
   const u = store.findUser(req.user.id) || req.user;
   const value = SECURE ? escapeHtml(u.displayName) : u.displayName; // VULNERABLE: attribute context, unescaped
   res.type('html').send(layout(res, req, 'Profil', `<h1>Profilul meu</h1>
-<form id="profile-form"><label>Nume afișat <input id="displayName" name="displayName" value="${value}"></label>
+<form id="profile-form" method="post"><label>Nume afișat <input id="displayName" name="displayName" value="${value}"></label>
 <label>Telefon <input id="phone" name="phone" value="${escapeHtml(u.phone || '')}"></label>
 <button type="submit">Salvează</button></form><p id="profile-msg" role="status"></p>`,
   `document.getElementById('profile-form').addEventListener('submit', function (e) {
@@ -150,7 +152,7 @@ router.get('/profile', optionalAuth, (req, res) => {
 
 router.get('/upload', optionalAuth, (req, res) => {
   res.type('html').send(layout(res, req, 'Avatar', `<h1>Încarcă avatar</h1>
-<form id="upload-form"><input id="file" type="file" name="file"><button type="submit">Încarcă</button></form><pre id="upload-result"></pre>`,
+<form id="upload-form" method="post" enctype="multipart/form-data" action="/api/v1/upload/avatar"><input id="file" type="file" name="file"><button type="submit">Încarcă</button></form><pre id="upload-result"></pre>`,
   `document.getElementById('upload-form').addEventListener('submit', function (e) {
   e.preventDefault(); var fd = new FormData(); fd.append('file', document.getElementById('file').files[0]);
   fetch('/api/v1/upload/avatar', { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.text(); })

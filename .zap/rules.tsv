@@ -6,3 +6,5 @@
 10112	IGNORE	(Session Management Response Identified – informational)
 10015	IGNORE	(Re-examine Cache-control Directives – informational)
 90004	IGNORE	(Insufficient Site Isolation Against Spectre – COEP/CORP not required for the lab)
+90005	IGNORE	(Sec-Fetch-* request headers missing – the rule inspects ZAP's own spider requests, not a FinPulse response)
+10031	IGNORE	(User Controllable HTML Element Attribute – /search?q is reflected HTML-encoded in secure mode; verified by tests/s6 reflected-XSS specs)

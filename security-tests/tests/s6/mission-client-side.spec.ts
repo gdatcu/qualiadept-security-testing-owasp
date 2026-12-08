@@ -7,7 +7,8 @@ import { test, expect, USERS, IDS, PNG_1PX, knownVulnerability, setCookies } fro
 
 const PAYLOADS = [
   '<img src=x onerror="window.__xss=1">',
-  '<svg><animate onbegin="window.__xss=1" attributeName="x" dur="1s"></animate></svg>',
+  // ≤ 80 caractere: aceeași listă e folosită și pentru displayName (limita DTO din modul securizat = 1–80)
+  '<svg><animate onbegin="window.__xss=1" attributeName=x dur=1s></animate></svg>',
   '<details open ontoggle="window.__xss=1">x</details>',
   '"><img src=x onerror=window.__xss=1>',
 ];
