@@ -1,7 +1,12 @@
 # qualiadept-security-testing-owasp
 
+[![security-gates](https://github.com/gdatcu/qualiadept-security-testing-owasp/actions/workflows/security-gates.yml/badge.svg)](https://github.com/gdatcu/qualiadept-security-testing-owasp/actions/workflows/security-gates.yml)
+[![vulnerable-demo](https://github.com/gdatcu/qualiadept-security-testing-owasp/actions/workflows/vulnerable-demo.yml/badge.svg)](https://github.com/gdatcu/qualiadept-security-testing-owasp/actions/workflows/vulnerable-demo.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **FinPulse** – laborator de Security Testing pentru cursul QualiAdept *„Security Testing Aplicat pentru Ingineri QA (OWASP Top 10)”*.
 **FinPulse** – the hands-on lab of the QualiAdept course *“Applied Security Testing for QA Engineers (OWASP Top 10)”*.
+Curs gratuit / free course: https://qualiadept.eu/ro/sessions/security-testing-owasp/syllabus.html · EN: https://qualiadept.eu/en/sessions/security-testing-owasp/syllabus.html
 
 > ⚖️ **Doar pe medii autorizate / Authorised environments only.** FinPulse este intenționat vulnerabil. Rulează-l numai pe `localhost`: `npm start` ascultă implicit doar pe `127.0.0.1` (variabila `HOST` schimbă adresa – nu o schimba pe un calculator din rețea), iar porturile din `docker-compose.yml` sunt publicate tot pe `127.0.0.1`. Toate payload-urile din curs sunt de **detecție**, nedistructive. Modul vulnerabil NU execută comenzi reale (shell simulat) și NU face trafic în afara laboratorului (rezolver SSRF fals). Nu folosi tehnicile împotriva sistemelor terților.
 
@@ -14,7 +19,17 @@
 | `.github/workflows/` | `security-gates.yml` (blocant), `vulnerable-demo.yml` (ne-blocant), `transcripts.yml`, `lockfiles.yml` |
 | `docs/` | Sign-Off QualiAdept, șablon raport de vulnerabilitate (CVSS 4.0), șabloane de prompt AI |
 
-### Pornire
+### Descărcare / Get the lab
+```bash
+git clone https://github.com/gdatcu/qualiadept-security-testing-owasp.git
+cd qualiadept-security-testing-owasp
+```
+Fără Git: butonul verde **Code → Download ZIP** de pe pagina repo-ului. Ai nevoie de **Node.js 22 LTS** (sau Docker Desktop).
+Without Git: green **Code → Download ZIP** button. You need **Node.js 22 LTS** (or Docker Desktop).
+
+> 🍴 Lucrezi la misiunile din curs? Fă un **fork** – workflow-urile GitHub Actions rulează și în contul tău, iar porțile de securitate îți arată imediat dacă o remediere a funcționat. / Working on the course missions? **Fork** it – the GitHub Actions workflows run in your account too.
+
+### Pornire / Start
 ```bash
 cd lab
 npm ci
