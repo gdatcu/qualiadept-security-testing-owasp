@@ -14,7 +14,7 @@ test.describe('S6 · anti-CSRF tokens on all forms (ZAP 10202)', () => {
   test.beforeEach(async ({ lab }) => lab.reset());
 
   test('every POST form carries a csrf_token that matches the fp_csrf cookie', async ({ lab, request, labMode }) => {
-    knownVulnerability(labMode, 'FP-SEC-604 forms without anti-CSRF token (ZAP 10202)');
+    knownVulnerability(labMode, 'FP-SEC-602 forms without anti-CSRF token (ZAP 10202)');
     const token = await lab.login(USERS.alice);
     for (const path of FORM_PAGES) {
       const r = await request.get(path, { headers: { Authorization: `Bearer ${token}` }, maxRedirects: 0 });
@@ -32,7 +32,7 @@ test.describe('S6 · anti-CSRF tokens on all forms (ZAP 10202)', () => {
   });
 
   test('cookie-authenticated API calls without X-CSRF-Token → 403', async ({ lab, request, labMode }) => {
-    knownVulnerability(labMode, 'FP-SEC-604 CSRF on the JSON endpoints behind the forms');
+    knownVulnerability(labMode, 'FP-SEC-602 CSRF on the JSON endpoints behind the forms');
     const token = await lab.login(USERS.alice);
     const cookieOnly = { Cookie: `fp_session=${token}` };
     const wrong = { Cookie: `fp_session=${token}; fp_csrf=${'a'.repeat(48)}`, 'X-CSRF-Token': 'b'.repeat(48) };
@@ -57,7 +57,7 @@ test.describe('S6 · anti-CSRF tokens on all forms (ZAP 10202)', () => {
   });
 
   test('login CSRF: a form-encoded (cross-site style) login without token → 403', async ({ request, labMode }) => {
-    knownVulnerability(labMode, 'FP-SEC-604 login CSRF (form-encoded login accepted without token)');
+    knownVulnerability(labMode, 'FP-SEC-602 login CSRF (form-encoded login accepted without token)');
     const r = await request.post('/api/v1/auth/login', { form: { email: USERS.alice.email, password: USERS.alice.password } });
     expect(r.status()).toBe(403);
     expect(setCookies(r).find((c) => c.startsWith('fp_session='))).toBeUndefined();
